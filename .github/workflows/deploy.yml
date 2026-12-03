@@ -5,8 +5,8 @@ on:
   push:
     branches: [main]
   schedule:
-  - cron: '0 0 * * *'
-  
+    - cron: '0 0 * * *'
+
 permissions:
   contents: write
   pages: write
@@ -101,6 +101,79 @@ jobs:
           curl -fL https://cattymod.app/assets/go-icon/play/flag.svg -o /tmp/green-flag.svg
           find ./scratch-gui/build -type f -name "green-flag*.svg" -exec cp /tmp/green-flag.svg {} \;
           rm /tmp/green-flag.svg
+
+      # Jekyll README generation
+
+      - name: Generate README Jekyll site
+        run: |
+          mkdir -p scratch-gui/build/readme
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          readme = Path("README.md").read_text()
+
+          front_matter = """---
+          layout: default
+          title: README
+          ---
+
+          """
+
+          Path("scratch-gui/build/readme/index.md").write_text(
+              front_matter + readme
+          )
+          PY
+
+          cat > scratch-gui/build/readme/_config.yml <<'EOF'
+          theme: jekyll-theme-primer
+          title: README
+          baseurl: "/readme"
+          markdown: kramdown
+          kramdown:
+            input: GFM
+          EOF
+
+      - name: Install Jekyll and Primer
+        run: |
+          gem install jekyll jekyll-theme-primer --user-install
+          echo "$(ruby -e 'puts Gem.user_dir')/bin" >> "$GITHUB_PATH"
+
+      - name: Build README with Jekyll
+        run: |
+          jekyll build \
+            --source "$GITHUB_WORKSPACE/scratch-gui/build/readme" \
+            --destination "$GITHUB_WORKSPACE/scratch-gui/build/readme-built"
+
+          rm -rf scratch-gui/build/readme
+          mv scratch-gui/build/readme-built scratch-gui/build/readme
+
+      - name: Configure README edit link
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          index = Path("scratch-gui/build/readme/index.html")
+          content = index.read_text()
+
+          edit_url = "/edit/main/README.md"
+
+          content = content.replace(
+              "/edit/gh-pages/index.md",
+              edit_url
+          )
+
+          index.write_text(content)
+          print(f"README edit URL: {edit_url}")
+          PY
+
+      - name: Verify README site
+        run: |
+          test -f scratch-gui/build/readme/index.html
+          grep -F "/edit/main/README.md" scratch-gui/build/readme/index.html
+          echo "README Jekyll site successfully generated!"
+
+      # Upload and deploy
 
       - name: Fix artifact permissions
         run: chmod -R +rwx ./scratch-gui/build/
