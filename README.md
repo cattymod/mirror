@@ -6,7 +6,7 @@ These are some scripts for making mirrors of [CattyMod Studio](https://studio.ca
 
 ## How to make your own mirror
 
-If you have a GitHub account, it's easy to make your own mirror with a URL like: `username.github.io`.
+If you have a GitHub account, it's easy to make your own mirror with a URL like: `username.github.io/cattymod`.
 
 1. Fork the repository on GitHub. The name of the repository determines the path part of the mirror's URL.
 3. Go to the "Settings" tab on your fork > Pages > set Source to GitHub Actions.
@@ -16,7 +16,7 @@ If you have a GitHub account, it's easy to make your own mirror with a URL like:
 The mirror will update automatically every day. You can manually trigger updates if you go to Actions > Deploy to GitHub Pages > Run workflow > Run on `main`.
 
 ## Notes
-- You'll need to name this repository "`username`.github.io" with `username` being your username, or else CattyMod will say errors when loading the editor. You could instead put your mirror on a subdomain, though.
+- You'll need to edit the workflow for the editor to work. Add the repository name to the `ROOT: /`.
 
 ## License
 
