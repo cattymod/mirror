@@ -94,6 +94,7 @@ jobs:
         run: npm run build
         env:
           NODE_ENV: production
+          ROOT: /
           ROUTING_STYLE: hash
 
       - name: Replace green flag assets (post-build patch)
